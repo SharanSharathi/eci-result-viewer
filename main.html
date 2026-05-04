@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECI Election Results Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    /* === DESIGN TOKENS === */
+    :root, [data-theme="light"] {
+      --color-bg: #f7f6f2;
+      --color-surface: #f9f8f5;
+      --color-surface-2: #fbfbf9;
+      --color-surface-offset: #f3f0ec;
+      --color-surface-offset-2: #edeae5;
+      --color-surface-dynamic: #e6e4df;
+      --color-divider: #dcd9d5;
+      --color-border: #d4d1ca;
+      --color-text: #28251d;
+      --color-text-muted: #7a7974;
+      --color-text-faint: #bab9b4;
+      --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-active: #0f3638;
+      --color-primary-highlight: #cedcd8;
+      --color-success: #437a22;
+      --color-success-highlight: #d4dfcc;
+      --color-warning: #964219;
+      --color-warning-highlight: #ddcfc6;
+      --color-error: #a12c7b;
+      --color-orange: #da7101;
+      --color-gold: #d19900;
+      --color-blue: #006494;
+      --color-radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-full: 9999px;
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+      --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
+      --shadow-lg: 0 12px 32px oklch(0.2 0.01 80 / 0.12);
+      --font-body: 'Inter', 'Helvetica Neue', sans-serif;
+      --font-display: 'Instrument Serif', Georgia, serif;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1c1b19;
+      --color-surface-2: #201f1d;
+      --color-surface-offset: #1d1c1a;
+      --color-surface-offset-2: #22211f;
+      --color-surface-dynamic: #2d2c2a;
+      --color-divider: #262523;
+      --color-border: #393836;
+      --color-text: #cdccca;
+      --color-text-muted: #797876;
+      --color-text-faint: #5a5957;
+      --color-text-inverse: #2b2a28;
+      --color-primary: #4f98a3;
+      --color-primary-hover: #227f8b;
+      --color-primary-active: #1a626b;
+      --color-primary-highlight: #313b3b;
+      --color-success: #6daa45;
+      --color-success-highlight: #3a4435;
+      --color-warning: #bb653b;
+      --color-warning-highlight: #564942;
+      --color-error: #d163a7;
+      --color-orange: #fdab43;
+      --color-gold: #e8af34;
+      --color-blue: #5591c7;
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2);
+      --shadow-md: 0 4px 12px oklch(0 0 0 / 0.3);
+      --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.4);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --color-bg: #171614;
+        --color-surface: #1c1b19;
+        --color-surface-2: #201f1d;
+        --color-surface-offset: #1d1c1a;
+        --color-surface-offset-2: #22211f;
+        --color-surface-dynamic: #2d2c2a;
+        --color-divider: #262523;
+        --color-border: #393836;
+        --color-text: #cdccca;
+        --color-text-muted: #797876;
+        --color-text-faint: #5a5957;
+        --color-primary: #4f98a3;
+        --color-primary-hover: #227f8b;
+        --color-primary-highlight: #313b3b;
+        --color-success: #6daa45;
+        --color-success-highlight: #3a4435;
+        --color-warning: #bb653b;
+        --color-warning-highlight: #564942;
+        --color-orange: #fdab43;
+        --color-gold: #e8af34;
+        --color-blue: #5591c7;
+      }
+    }
+
+    /* === BASE === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.6;
+    }
+    button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+    input, select { font: inherit; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+
+    /* === HEADER === */
+    .header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+    .logo-svg { color: var(--color-primary); }
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: var(--text-lg);
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+    .logo-sub {
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-weight: 400;
+      display: block;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-left: auto;
+    }
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      transition: color var(--transition), background var(--transition);
+    }
+    .btn-icon:hover {
+      background: var(--color-surface-offset);
+      color: var(--color-text);
+    }
+
+    /* === MAIN LAYOUT === */
+    .main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-6) var(--space-12);
+    }
+
+    /* === DISCLAIMER === */
+    .disclaimer {
+      background: color-mix(in oklch, var(--color-warning) 8%, var(--color-surface));
+      border: 1px solid color-mix(in oklch, var(--color-warning) 20%, var(--color-border));
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+    }
+    .disclaimer svg { flex-shrink: 0; margin-top: 2px; color: var(--color-warning); }
+
+    /* === CONTROLS PANEL === */
+    .controls-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5) var(--space-6);
+      margin-bottom: var(--space-6);
+      box-shadow: var(--shadow-sm);
+    }
+    .controls-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-4);
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-3);
+      align-items: end;
+    }
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    .field-group { display: flex; flex-direction: column; gap: var(--space-2); }
+    .field-label {
+      font-size: var(--text-xs);
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+    .url-input-row {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .url-input {
+      flex: 1;
+      padding: var(--space-2) var(--space-3);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+      min-width: 0;
+    }
+    .url-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
+    }
+    .btn-primary {
+      padding: var(--space-2) var(--space-5);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background var(--transition), box-shadow var(--transition);
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-sm); }
+    .btn-primary:active { background: var(--color-primary-active); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Saved URLs */
+    .saved-urls {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-divider);
+    }
+    .saved-urls-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-2);
+      font-weight: 500;
+    }
+    .url-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .url-chip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1) var(--space-3);
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+      max-width: 280px;
+    }
+    .url-chip:hover { background: var(--color-primary-highlight); color: var(--color-primary); border-color: var(--color-primary); }
+    .url-chip.active { background: var(--color-primary-highlight); color: var(--color-primary); border-color: var(--color-primary); font-weight: 500; }
+    .url-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .url-chip-remove {
+      width: 16px;
+      height: 16px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.5;
+      transition: opacity var(--transition);
+    }
+    .url-chip-remove:hover { opacity: 1; color: var(--color-error); }
+
+    /* === RESULTS CARD === */
+    .results-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .results-header {
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .results-meta { min-width: 0; }
+    .results-title {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+    .results-subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-top: var(--space-1);
+    }
+    .results-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      flex-shrink: 0;
+    }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-3);
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+    .stat-pill strong { color: var(--color-text); font-weight: 600; }
+
+    /* Table toolbar */
+    .table-toolbar {
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      border-bottom: 1px solid var(--color-divider);
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+    .search-input-icon {
+      position: absolute;
+      left: var(--space-3);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-faint);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 20px + var(--space-2));
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--color-primary) 15%, transparent);
+    }
+    .sort-info {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      margin-left: auto;
+    }
+    .row-count {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    /* === TABLE === */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    .results-table {
+      width: 100%;
+      font-size: var(--text-sm);
+    }
+    .results-table thead tr {
+      background: var(--color-surface-offset);
+    }
+    .results-table th {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
+      transition: color var(--transition), background var(--transition);
+    }
+    .results-table th:hover {
+      color: var(--color-primary);
+      background: color-mix(in oklch, var(--color-primary) 5%, var(--color-surface-offset));
+    }
+    .results-table th.sorted-asc,
+    .results-table th.sorted-desc {
+      color: var(--color-primary);
+      background: var(--color-primary-highlight);
+    }
+    .th-inner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .sort-icon {
+      width: 14px;
+      height: 14px;
+      opacity: 0.3;
+      transition: opacity var(--transition), transform var(--transition);
+      flex-shrink: 0;
+    }
+    .results-table th:hover .sort-icon { opacity: 0.7; }
+    .results-table th.sorted-asc .sort-icon,
+    .results-table th.sorted-desc .sort-icon { opacity: 1; }
+    .results-table th.sorted-desc .sort-icon { transform: rotate(180deg); }
+
+    .results-table tbody tr {
+      border-bottom: 1px solid var(--color-divider);
+      transition: background var(--transition);
+    }
+    .results-table tbody tr:last-child { border-bottom: none; }
+    .results-table tbody tr:hover { background: var(--color-surface-offset); }
+    .results-table td {
+      padding: var(--space-3) var(--space-4);
+      color: var(--color-text);
+      vertical-align: middle;
+    }
+    .results-table td.num {
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text-muted);
+      text-align: right;
+    }
+    .results-table td.num-large {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--color-text);
+      text-align: right;
+    }
+    .sno-cell {
+      color: var(--color-text-faint);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-xs);
+    }
+    .constituency-link {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color var(--transition);
+    }
+    .constituency-link:hover { color: var(--color-primary-hover); text-decoration: underline; }
+    .candidate-name { font-weight: 500; }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .status-won {
+      background: var(--color-success-highlight);
+      color: var(--color-success);
+    }
+    .status-leading {
+      background: var(--color-primary-highlight);
+      color: var(--color-primary);
+    }
+
+    /* Margin bar */
+    .margin-wrap { display: flex; align-items: center; gap: var(--space-3); }
+    .margin-bar-bg {
+      flex: 1;
+      height: 4px;
+      background: var(--color-surface-dynamic);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      min-width: 60px;
+    }
+    .margin-bar-fill {
+      height: 100%;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .margin-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--color-text);
+      min-width: 50px;
+      text-align: right;
+      font-size: var(--text-sm);
+    }
+
+    /* === STATES === */
+    .state-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--space-8);
+      gap: var(--space-4);
+      color: var(--color-text-muted);
+    }
+    .state-icon { color: var(--color-text-faint); }
+    .state-title { font-size: var(--text-lg); font-weight: 600; color: var(--color-text); }
+    .state-desc { font-size: var(--text-sm); text-align: center; max-width: 40ch; }
+
+    /* Loading spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--color-surface-dynamic);
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* Error state */
+    .error-box {
+      background: color-mix(in oklch, var(--color-error) 8%, var(--color-surface));
+      border: 1px solid color-mix(in oklch, var(--color-error) 20%, var(--color-border));
+      border-radius: var(--radius-md);
+      padding: var(--space-4) var(--space-5);
+      color: var(--color-error);
+      font-size: var(--text-sm);
+    }
+    .cors-help {
+      margin-top: var(--space-3);
+      padding: var(--space-3);
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-md);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      line-height: 1.8;
+    }
+    .cors-help code {
+      font-family: 'Courier New', monospace;
+      background: var(--color-surface-dynamic);
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+
+    /* No results */
+    .no-results {
+      text-align: center;
+      padding: var(--space-10);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    /* === FOOTER === */
+    .footer {
+      text-align: center;
+      padding: var(--space-6);
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      border-top: 1px solid var(--color-divider);
+      margin-top: var(--space-12);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .main { padding: var(--space-4); }
+      .header-inner { padding: var(--space-3) var(--space-4); }
+      .controls-panel { padding: var(--space-4); }
+      .results-header { padding: var(--space-4); }
+      .table-toolbar { padding: var(--space-3) var(--space-4); }
+      .results-table th, .results-table td { padding: var(--space-2) var(--space-3); }
+      .results-title { font-size: var(--text-lg); }
+      .margin-bar-bg { display: none; }
+    }
+
+    /* Shimmer skeleton */
+    @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+    .skeleton {
+      background: linear-gradient(90deg, var(--color-surface-offset) 25%, var(--color-surface-dynamic) 50%, var(--color-surface-offset) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+      border-radius: 4px;
+    }
+    .skeleton-row td { padding: var(--space-3) var(--space-4); }
+    .skeleton-line { height: 14px; }
+
+    /* === VIEW TABS === */
+    .view-tabs {
+      display: flex; gap: var(--space-1);
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-lg); padding: 4px;
+      margin-bottom: var(--space-6); width: fit-content;
+    }
+    .view-tab {
+      padding: var(--space-2) var(--space-5);
+      border-radius: calc(var(--radius-lg) - 4px);
+      font-size: var(--text-sm); font-weight: 500;
+      color: var(--color-text-muted); cursor: pointer;
+      transition: color var(--transition), background var(--transition), box-shadow var(--transition);
+      display: flex; align-items: center; gap: var(--space-2);
+      white-space: nowrap; border: none; background: none; line-height: 1;
+    }
+    .view-tab:hover { color: var(--color-text); background: color-mix(in oklch, var(--color-text) 6%, transparent); }
+    .view-tab.active { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-sm); }
+    .view-tab .tab-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 var(--space-1);
+      background: var(--color-primary-highlight); color: var(--color-primary);
+      border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600; line-height: 1;
+    }
+    .view-tab:not(.active) .tab-count { background: var(--color-surface-dynamic); color: var(--color-text-muted); }
+
+    /* === SOURCE BADGE === */
+    .source-badge {
+      display: inline-flex; align-items: center; padding: 2px var(--space-2);
+      border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600;
+      background: var(--color-primary-highlight); color: var(--color-primary);
+      white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* === WIN/LEAD SUMMARY BANNER === */
+    .wl-banner {
+      display: flex; align-items: center; gap: var(--space-4);
+      padding: var(--space-3) var(--space-6);
+      background: var(--color-surface-offset);
+      border-bottom: 1px solid var(--color-divider);
+      flex-wrap: wrap;
+    }
+    .wl-banner-label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 500; flex-shrink: 0; }
+    .wl-stat { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
+    .wl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .wl-dot.won     { background: var(--color-success); }
+    .wl-dot.leading { background: var(--color-primary); }
+    .wl-stat .wl-num { font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .wl-stat.won     .wl-num { color: var(--color-success); }
+    .wl-stat.leading .wl-num { color: var(--color-primary); }
+    .wl-divider { width: 1px; height: 24px; background: var(--color-divider); }
+    .wl-fetching { font-size: var(--text-xs); color: var(--color-text-faint); display: flex; align-items: center; gap: var(--space-2); }
+    .wl-spinner { width: 12px; height: 12px; border: 2px solid var(--color-surface-dynamic); border-top-color: var(--color-primary); border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+    /* === TYPE BADGE in table === */
+    .type-badge {
+      display: inline-flex; align-items: center; padding: 2px var(--space-2);
+      border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600;
+      white-space: nowrap;
+    }
+    .type-badge.won     { background: var(--color-success-highlight); color: var(--color-success); }
+    .type-badge.leading { background: var(--color-primary-highlight); color: var(--color-primary); }
+
+    /* === AUTO-REFRESH TOGGLE === */
+    .autorefresh-wrap {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-xs); color: var(--color-text-muted);
+      user-select: none;
+    }
+    .autorefresh-wrap.active {
+      background: color-mix(in oklch, var(--color-primary) 8%, var(--color-surface));
+      border-color: color-mix(in oklch, var(--color-primary) 30%, var(--color-border));
+      color: var(--color-primary);
+    }
+    .toggle-switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; cursor: pointer; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track { position: absolute; inset: 0; background: var(--color-surface-dynamic); border-radius: var(--radius-full); transition: background var(--transition); }
+    .toggle-switch input:checked ~ .toggle-track { background: var(--color-primary); }
+    .toggle-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; transition: transform var(--transition); box-shadow: 0 1px 3px oklch(0 0 0 / 0.2); }
+    .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(14px); }
+    .countdown-ring { position: relative; width: 20px; height: 20px; flex-shrink: 0; }
+    .countdown-ring svg { transform: rotate(-90deg); }
+    .countdown-track { fill: none; stroke: var(--color-surface-dynamic); stroke-width: 2.5; }
+    .countdown-fill  { fill: none; stroke: var(--color-primary); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 50.27; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+    .countdown-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 7px; font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+    .autorefresh-label { line-height: 1.2; }
+    .autorefresh-label strong { display: block; color: var(--color-text); font-size: var(--text-xs); }
+
+    /* === PARTY TALLY === */
+    .party-tally {
+      display: flex; flex-wrap: wrap; gap: var(--space-3);
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--color-divider);
+      background: var(--color-surface-offset);
+    }
+    .party-tally-label { width: 100%; font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: var(--space-1); }
+    .tally-card {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+      min-width: 140px; cursor: pointer;
+      transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .tally-card:hover { box-shadow: var(--shadow-md); border-color: var(--color-primary); transform: translateY(-1px); }
+    .tally-card:active { transform: translateY(0); }
+    .tally-card-inner { flex: 1; min-width: 0; }
+    .tally-party { font-size: var(--text-sm); font-weight: 600; color: var(--color-text); }
+    .tally-goto { font-size: var(--text-xs); color: var(--color-primary); opacity: 0; transition: opacity var(--transition); display: flex; align-items: center; gap: 2px; }
+    .tally-card:hover .tally-goto { opacity: 1; }
+    .tally-counts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .tally-won     { font-size: var(--text-sm); font-weight: 700; color: var(--color-success); font-variant-numeric: tabular-nums; }
+    .tally-leading { font-size: var(--text-xs); color: var(--color-primary); font-variant-numeric: tabular-nums; }
+    .tally-total   { font-size: var(--text-xs); color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
+    .tally-bar-wrap { width: 100%; height: 3px; background: var(--color-surface-dynamic); border-radius: var(--radius-full); overflow: hidden; margin-top: var(--space-1); }
+    .tally-bar { height: 100%; border-radius: var(--radius-full); transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
+    .tally-bar.won-bar     { background: var(--color-success); }
+    .tally-bar.leading-bar { background: var(--color-primary); opacity: 0.4; }
+
+    /* === COMBINED PROGRESS === */
+    .combined-progress { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); background: var(--color-surface-offset); border-radius: var(--radius-md); margin-bottom: var(--space-4); }
+    .combined-progress-label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: 500; }
+    .progress-bar-bg { height: 4px; background: var(--color-surface-dynamic); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--color-primary); border-radius: var(--radius-full); transition: width 0.4s cubic-bezier(0.16,1,0.3,1); }
+    .combined-url-statuses { display: flex; flex-direction: column; gap: var(--space-1); }
+    .combined-url-status { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); }
+    .url-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .url-status-dot.loading { background: var(--color-gold); animation: pulse 1s ease-in-out infinite; }
+    .url-status-dot.done    { background: var(--color-success); }
+    .url-status-dot.error   { background: var(--color-error); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <svg class="logo-svg" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-label="ECI Results Viewer" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="8" fill="currentColor" opacity="0.1"/>
+          <rect x="7" y="10" width="22" height="3" rx="1.5" fill="currentColor"/>
+          <rect x="7" y="16" width="16" height="2.5" rx="1.25" fill="currentColor" opacity="0.6"/>
+          <rect x="7" y="21" width="19" height="2.5" rx="1.25" fill="currentColor" opacity="0.6"/>
+          <circle cx="27" cy="26" r="5" fill="currentColor" opacity="0.15"/>
+          <path d="M24.5 26l1.5 1.5 2.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="logo-text">ECI Results Viewer</div>
+          <span class="logo-sub">Election Commission of India · Live Data</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="autorefresh-wrap" id="autoRefreshWrap" title="Auto-refresh every 10 seconds">
+          <label class="toggle-switch">
+            <input type="checkbox" id="autoRefreshToggle" />
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <div class="countdown-ring" id="countdownRing" style="display:none;">
+            <svg width="20" height="20" viewBox="0 0 20 20">
+              <circle class="countdown-track" cx="10" cy="10" r="8"/>
+              <circle class="countdown-fill" cx="10" cy="10" r="8" id="countdownArc"/>
+            </svg>
+            <div class="countdown-text" id="countdownText">10</div>
+          </div>
+          <div class="autorefresh-label">
+            <strong>Auto Refresh</strong>
+            <span style="display:flex;align-items:center;gap:3px;">
+              every&nbsp;<input type="number" id="refreshIntervalInput" value="10" min="5" max="3600"
+                style="width:42px;padding:1px 4px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:4px;font-size:var(--text-xs);color:var(--color-text);text-align:center;font-variant-numeric:tabular-nums;" />&nbsp;s
+            </span>
+          </div>
+        </div>
+        <button class="btn-icon" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark/light mode">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn-icon" id="refreshBtn" aria-label="Refresh data" title="Refresh data">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+
+    <!-- View Tabs -->
+    <div class="view-tabs" id="viewTabs">
+      <button class="view-tab active" id="tabSingle" aria-pressed="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Single View
+      </button>
+      <button class="view-tab" id="tabCombined" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h3M7 12h3M14 8h3M14 12h3"/></svg>
+        Combined View
+        <span class="tab-count" id="combinedTabCount">0</span>
+      </button>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>ECI is displaying the information as being filled in the system by the Returning Officers from their respective Counting Centres. The final data for each AC/PC will be shared in Form-20.</span>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="controls-panel">
+      <div class="controls-title">Data Source Configuration</div>
+      <div class="controls-grid">
+        <div class="field-group">
+          <label class="field-label" for="urlInput">ECI Results URL</label>
+          <div class="url-input-row">
+            <input
+              type="url"
+              id="urlInput"
+              class="url-input"
+              placeholder="https://results.eci.gov.in/ResultAcGenMay2026/partywiseleadresult-XXXXXX.htm"
+              value="https://results.eci.gov.in/ResultAcGenMay2026/partywiseleadresult-3679S22.htm"
+            />
+          </div>
+        </div>
+        <button class="btn-primary" id="fetchBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Fetch Results
+        </button>
+      </div>
+
+      <!-- Saved URLs -->
+      <div class="saved-urls">
+        <div class="saved-urls-label">Saved URLs — click to switch, × to remove</div>
+        <div class="url-chips" id="urlChips"></div>
+      </div>
+    </div>
+
+    <!-- Win/Lead Banner (single view) -->
+    <div class="wl-banner" id="wlBanner" style="display:none;">
+      <span class="wl-banner-label">This URL</span>
+      <div class="wl-stat won">
+        <div class="wl-dot won"></div>
+        <span class="wl-num" id="wlWonCount">0</span>
+        <span>Won</span>
+      </div>
+      <div class="wl-divider"></div>
+      <div class="wl-stat leading">
+        <div class="wl-dot leading"></div>
+        <span class="wl-num" id="wlLeadCount">0</span>
+        <span>Leading</span>
+      </div>
+      <div class="wl-fetching" id="wlFetching" style="display:none;">
+        <div class="wl-spinner"></div>
+        <span id="wlFetchingLabel">Fetching win results…</span>
+      </div>
+    </div>
+
+    <!-- Results Card -->
+    <div class="results-card">
+      <div id="resultsHeaderArea" style="display:none;">
+        <div class="results-header">
+          <div class="results-meta">
+            <div class="results-title" id="partyName">—</div>
+            <div class="results-subtitle" id="electionLabel">—</div>
+          </div>
+          <div class="results-stats">
+            <div class="stat-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span><strong id="totalSeats">0</strong> constituencies</span>
+            </div>
+            <div class="stat-pill" id="wonStat" style="display:none;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong id="wonCount">0</strong> won</span>
+            </div>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <div class="search-input-wrap">
+            <svg class="search-input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search constituency or candidate…" />
+          </div>
+          <span class="row-count" id="rowCount"></span>
+          <span class="sort-info" id="sortInfo"></span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap" id="tableWrap">
+        <!-- Empty state -->
+        <div class="state-container" id="emptyState">
+          <div class="state-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div class="state-title">No data loaded</div>
+          <div class="state-desc">Enter an ECI results URL above and click "Fetch Results" to load election data.</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Combined Panel -->
+    <div id="combinedPanel" style="display:none;">
+      <div class="results-card">
+        <div id="combinedHeaderArea" style="display:none;">
+          <div class="results-header">
+            <div class="results-meta">
+              <div class="results-title">Combined Results</div>
+              <div class="results-subtitle" id="combinedSubtitle">All saved URLs · merged view</div>
+            </div>
+            <div class="results-stats">
+              <div class="stat-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span><strong id="combinedTotalSeats">0</strong> constituencies</span>
+              </div>
+              <div class="stat-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong id="combinedWonCount">0</strong> won</span>
+              </div>
+              <div class="stat-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                <span><strong id="combinedSourceCount">0</strong> sources</span>
+              </div>
+            </div>
+          </div>
+          <div class="party-tally" id="partyTallyArea"></div>
+          <div class="table-toolbar">
+            <div class="search-input-wrap">
+              <svg class="search-input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="search-input" id="combinedSearchInput" placeholder="Search constituency, candidate or party…" />
+            </div>
+            <span class="row-count" id="combinedRowCount"></span>
+            <span class="sort-info" id="combinedSortInfo"></span>
+          </div>
+        </div>
+        <div class="table-wrap" id="combinedTableWrap">
+          <div class="state-container">
+            <div class="state-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h3M7 12h3M14 8h3M14 12h3"/></svg></div>
+            <div class="state-title">No combined data</div>
+            <div class="state-desc">Add at least one saved URL, then switch to Combined View.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    Data sourced live from Election Commission of India &mdash; results.eci.gov.in &nbsp;·&nbsp; Refresh for latest counts
+  </footer>
+
+  <script>
+    // ─── State ───────────────────────────────────────────────────
+    let allRows = [];
+    let filteredRows = [];
+    let sortCol = null;
+    let sortDir = 'asc';
+    let maxMargin = 0;
+    let currentUrl = '';
+
+    // Saved URLs (defaults)
+    let savedUrls = [
+      {
+        label: 'TVK',
+        url: 'https://results.eci.gov.in/ResultAcGenMay2026/partywiseleadresult-3679S22.htm'
+      },
+      {
+        label: 'DMK',
+        url: 'https://results.eci.gov.in/ResultAcGenMay2026/partywiseleadresult-582S22.htm'
+      },
+      {
+        label: 'ADMK',
+        url: 'https://results.eci.gov.in/ResultAcGenMay2026/partywiseleadresult-75S22.htm'
+      }
+    ];
+
+    // ─── Theme toggle ─────────────────────────────────────────────
+    (function () {
+      const t = document.querySelector('[data-theme-toggle]');
+      const r = document.documentElement;
+      let d = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+      r.setAttribute('data-theme', d);
+      if (t) {
+        updateThemeIcon(t, d);
+        t.addEventListener('click', () => {
+          d = d === 'dark' ? 'light' : 'dark';
+          r.setAttribute('data-theme', d);
+          updateThemeIcon(t, d);
+        });
+      }
+      function updateThemeIcon(btn, theme) {
+        btn.innerHTML = theme === 'dark'
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+    })();
+
+    // ─── DOM refs ─────────────────────────────────────────────────
+    const urlInput = document.getElementById('urlInput');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const tableWrap = document.getElementById('tableWrap');
+    const emptyState = document.getElementById('emptyState');
+    const resultsHeaderArea = document.getElementById('resultsHeaderArea');
+    const partyNameEl = document.getElementById('partyName');
+    const electionLabelEl = document.getElementById('electionLabel');
+    const totalSeatsEl = document.getElementById('totalSeats');
+    const wonCountEl = document.getElementById('wonCount');
+    const wonStat = document.getElementById('wonStat');
+    const searchInput = document.getElementById('searchInput');
+    const rowCountEl = document.getElementById('rowCount');
+    const sortInfoEl = document.getElementById('sortInfo');
+    const urlChipsEl = document.getElementById('urlChips');
+
+    // ─── Saved URLs rendering ─────────────────────────────────────
+    function renderChips() {
+      urlChipsEl.innerHTML = '';
+      savedUrls.forEach((item, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'url-chip' + (item.url === currentUrl ? ' active' : '');
+        chip.innerHTML = `
+          <span class="url-chip-text" title="${item.url}">${item.label || shortenUrl(item.url)}</span>
+          <span class="url-chip-remove" data-idx="${idx}" title="Remove">×</span>
+        `;
+        chip.addEventListener('click', (e) => {
+          if (e.target.closest('.url-chip-remove')) {
+            savedUrls.splice(parseInt(e.target.closest('.url-chip-remove').dataset.idx), 1);
+            renderChips();
+          } else {
+            urlInput.value = item.url;
+            doFetch(item.url);
+          }
+        });
+        urlChipsEl.appendChild(chip);
+      });
+
+      // Add current URL as chip if not already saved
+      const currentVal = urlInput.value.trim();
+      if (currentVal && !savedUrls.find(s => s.url === currentVal)) {
+        const addChip = document.createElement('button');
+        addChip.className = 'url-chip';
+        addChip.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Save current URL</span>`;
+        addChip.addEventListener('click', () => {
+          const url = urlInput.value.trim();
+          if (url && !savedUrls.find(s => s.url === url)) {
+            const label = prompt('Label for this URL:', shortenUrl(url)) || shortenUrl(url);
+            savedUrls.push({ label, url });
+            renderChips();
+          }
+        });
+        urlChipsEl.appendChild(addChip);
+      }
+    }
+
+    function shortenUrl(url) {
+      try {
+        const u = new URL(url);
+        return u.pathname.split('/').pop().replace('.htm', '');
+      } catch {
+        return url.slice(-30);
+      }
+    }
+
+    // ─── Fetch & parse ────────────────────────────────────────────
+    async function doFetch(url) {
+      if (!url) return;
+      currentUrl = url;
+      renderChips();
+      showLoading();
+
+      // Use a CORS proxy to fetch the ECI page
+      // We try multiple strategies: direct fetch first (works if running locally with no CORS), then proxy
+      const proxyUrls = [
+        url, // direct (works if CORS disabled or same-origin)
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+      ];
+
+      let html = null;
+      let lastError = null;
+
+      for (const target of proxyUrls) {
+        try {
+          const res = await fetch(target, { cache: 'no-store' });
+          if (res.ok) {
+            html = await res.text();
+            if (html && html.includes('<table')) break;
+          }
+        } catch (e) {
+          lastError = e;
+        }
+      }
+
+      if (!html || !html.includes('<table')) {
+        showError(lastError);
+        return;
+      }
+
+      parseAndRender(html, url);
+    }
+
+    function parseAndRender(html, url) {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        // Extract metadata
+        const h1 = doc.querySelector('h1');
+        const h2 = doc.querySelector('h2');
+        const electionTitle = h1 ? h1.textContent.trim().replace(/\s+/g, ' ') : 'Election Results';
+        const partyTitle = h2 ? h2.textContent.trim().replace(/\s+/g, ' ') : '';
+
+        partyNameEl.textContent = partyTitle || electionTitle;
+        electionLabelEl.textContent = partyTitle ? electionTitle : (new URL(url)).pathname.split('/').pop();
+
+        // Parse table
+        const table = doc.querySelector('table');
+        if (!table) { showError(new Error('No table found in the page')); return; }
+
+        const rows = [];
+        const tbody = table.querySelector('tbody');
+        const trs = (tbody || table).querySelectorAll('tr');
+
+        // Determine base URL for links
+        const baseUrl = url.substring(0, url.lastIndexOf('/') + 1);
+
+        trs.forEach(tr => {
+          const tds = tr.querySelectorAll('td');
+          if (tds.length < 5) return;
+
+          const sno = tds[0].textContent.trim();
+          if (!sno || isNaN(parseInt(sno))) return;
+
+          const constLink = tds[1].querySelector('a');
+          const constituency = tds[1].textContent.trim();
+          const constituencyHref = constLink ? (constLink.getAttribute('href').startsWith('http') ? constLink.getAttribute('href') : baseUrl + constLink.getAttribute('href')) : null;
+
+          const candidate = tds[2].textContent.trim();
+          const totalVotes = parseInt(tds[3].textContent.replace(/,/g, '').trim()) || 0;
+          const margin = parseInt(tds[4].textContent.replace(/,/g, '').trim()) || 0;
+          const status = tds[5] ? tds[5].textContent.trim() : '';
+
+          rows.push({ sno: parseInt(sno), constituency, constituencyHref, candidate, totalVotes, margin, status, resultType: 'leading' });
+        });
+
+        if (rows.length === 0) { showError(new Error('No data rows found in the table')); return; }
+
+        allRows = rows;
+        maxMargin = Math.max(...rows.map(r => r.margin));
+
+        // Stats
+        totalSeatsEl.textContent = rows.length;
+        const wonRows = rows.filter(r => r.status.toLowerCase().includes('won') || r.status === r.status && r.status.split('/')[0] === r.status.split('/')[1]);
+        if (wonRows.length > 0) {
+          wonCountEl.textContent = wonRows.length;
+          wonStat.style.display = '';
+        }
+
+        // Default sort by S.No
+        sortCol = 'sno';
+        sortDir = 'asc';
+        searchInput.value = '';
+        applyFilterAndSort();
+        showTable();
+
+        // Show banner with lead counts, then fetch win URL
+        updateWlBanner(rows, null);
+        fetchAndMergeWinResults(url, rows);
+
+      } catch (e) {
+        showError(e);
+      }
+    }
+
+    // ─── Filter & Sort ────────────────────────────────────────────
+    function applyFilterAndSort() {
+      const q = searchInput.value.toLowerCase().trim();
+      filteredRows = q
+        ? allRows.filter(r =>
+            r.constituency.toLowerCase().includes(q) ||
+            r.candidate.toLowerCase().includes(q) ||
+            r.status.toLowerCase().includes(q)
+          )
+        : [...allRows];
+
+      if (sortCol) {
+        filteredRows.sort((a, b) => {
+          let va = a[sortCol], vb = b[sortCol];
+          if (sortCol === 'status') {
+            const ra = statusSortValue(va), rb = statusSortValue(vb);
+            return sortDir === 'asc' ? ra - rb : rb - ra;
+          }
+          if (typeof va === 'string') {
+            va = va.toLowerCase(); vb = vb.toLowerCase();
+            return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+          }
+          return sortDir === 'asc' ? va - vb : vb - va;
+        });
+      }
+
+      rowCountEl.textContent = `${filteredRows.length} of ${allRows.length} rows`;
+      renderTableBody();
+      updateSortHeaders();
+    }
+
+    // ─── Table rendering ──────────────────────────────────────────
+    function renderTableBody() {
+      const tbody = document.getElementById('resultsTableBody');
+      if (!tbody) return;
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="no-results">No matching results for "<strong>${searchInput.value}</strong>"</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredRows.map(row => {
+        const marginPct = maxMargin > 0 ? Math.round((row.margin / maxMargin) * 100) : 0;
+        const isWon = row.resultType === 'won';
+        const typeBadge = isWon
+          ? `<span class="type-badge won">✓ Won</span>`
+          : `<span class="type-badge leading">⬆ Leading</span>`;
+        const statusBadge = isWon
+          ? `<span class="status-badge status-won">✓ Won</span>`
+          : `<span class="status-badge status-leading">${row.status}</span>`;
+
+        const constCell = row.constituencyHref
+          ? `<a class="constituency-link" href="${row.constituencyHref}" target="_blank" rel="noopener noreferrer">${row.constituency}</a>`
+          : row.constituency;
+
+        return `<tr>
+          <td>${typeBadge}</td>
+          <td class="sno-cell">${row.sno}</td>
+          <td>${constCell}</td>
+          <td class="candidate-name">${row.candidate}</td>
+          <td class="num-large">${row.totalVotes.toLocaleString('en-IN')}</td>
+          <td>
+            <div class="margin-wrap">
+              <div class="margin-bar-bg"><div class="margin-bar-fill" style="width:${marginPct}%"></div></div>
+              <span class="margin-val">${row.margin.toLocaleString('en-IN')}</span>
+            </div>
+          </td>
+          <td>${statusBadge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateSortHeaders() {
+      const colMap = { resultType: 0, sno: 1, constituency: 2, candidate: 3, totalVotes: 4, margin: 5, status: 6 };
+      const ths = document.querySelectorAll('#resultsTable thead th');
+      ths.forEach((th, i) => {
+        th.classList.remove('sorted-asc', 'sorted-desc');
+        const col = Object.keys(colMap).find(k => colMap[k] === i);
+        if (col === sortCol) th.classList.add(sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+      });
+      if (sortCol) {
+        const colNames = { resultType: 'Result', sno: 'S.No', constituency: 'Constituency', candidate: 'Candidate', totalVotes: 'Total Votes', margin: 'Margin', status: 'Status' };
+        sortInfoEl.textContent = `Sorted by ${colNames[sortCol]} ${sortDir === 'asc' ? '↑' : '↓'}`;
+      }
+    }
+
+    // ─── UI state helpers ─────────────────────────────────────────
+    function showLoading() {
+      resultsHeaderArea.style.display = 'none';
+      tableWrap.innerHTML = `
+        <div class="state-container">
+          <div class="spinner"></div>
+          <div class="state-title">Fetching results…</div>
+          <div class="state-desc">Loading live data from ECI servers</div>
+        </div>`;
+    }
+
+    function showError(err) {
+      resultsHeaderArea.style.display = 'none';
+      tableWrap.innerHTML = `
+        <div class="state-container" style="align-items:flex-start; padding: var(--space-6);">
+          <div class="error-box" style="width:100%;">
+            <strong>Could not load data</strong><br>
+            ${err ? err.message : 'Unknown error'}
+            <div class="cors-help">
+              <strong>🔌 Running locally?</strong> Your browser blocks cross-origin requests by default.<br>
+              To bypass this, start your browser with CORS disabled or use a local proxy:<br><br>
+              <strong>Chrome (macOS):</strong><br>
+              <code>open -n -a /Applications/Google\\ Chrome.app/Contents/MacOS/Google\\ Chrome --args --user-data-dir="/tmp/chrome_dev" --disable-web-security</code><br><br>
+              <strong>Chrome (Windows):</strong><br>
+              <code>chrome.exe --disable-web-security --user-data-dir="%TEMP%\\chrome_dev"</code><br><br>
+              <strong>Or use a CORS proxy extension</strong> like "Allow CORS" from the Chrome Web Store.<br><br>
+              The app automatically tries <code>allorigins.win</code> and <code>corsproxy.io</code> as fallbacks.
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function showTable() {
+      tableWrap.innerHTML = `
+        <table class="results-table" id="resultsTable">
+          <thead>
+            <tr>
+              <th data-col="resultType"><div class="th-inner">Result ${sortIcon()}</div></th>
+              <th data-col="sno"><div class="th-inner">S.No ${sortIcon()}</div></th>
+              <th data-col="constituency"><div class="th-inner">Constituency ${sortIcon()}</div></th>
+              <th data-col="candidate"><div class="th-inner">Candidate ${sortIcon()}</div></th>
+              <th data-col="totalVotes" style="text-align:right"><div class="th-inner" style="justify-content:flex-end">Total Votes ${sortIcon()}</div></th>
+              <th data-col="margin"><div class="th-inner">Margin ${sortIcon()}</div></th>
+              <th data-col="status"><div class="th-inner">Status ${sortIcon()}</div></th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody"></tbody>
+        </table>`;
+
+      // Attach sort click events
+      document.querySelectorAll('#resultsTable thead th').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.col;
+          if (sortCol === col) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortCol = col;
+            sortDir = (col === 'totalVotes' || col === 'margin') ? 'desc' : 'asc';
+          }
+          applyFilterAndSort();
+        });
+      });
+
+      resultsHeaderArea.style.display = '';
+      renderTableBody();
+      updateSortHeaders();
+    }
+
+    function sortIcon() {
+      return `<svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>`;
+    }
+
+    // ─── Event listeners ──────────────────────────────────────────
+    fetchBtn.addEventListener('click', () => {
+      const url = urlInput.value.trim();
+      if (url) doFetch(url);
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      if (currentUrl) doFetch(currentUrl);
+      else if (urlInput.value.trim()) doFetch(urlInput.value.trim());
+    });
+
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const url = urlInput.value.trim();
+        if (url) doFetch(url);
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      if (allRows.length > 0) applyFilterAndSort();
+    });
+
+    // ─── Init ─────────────────────────────────────────────────────
+    renderChips();
+
+    // Auto-fetch on load
+    const defaultUrl = urlInput.value.trim();
+    if (defaultUrl) doFetch(defaultUrl);
+
+    // ─── Helpers ──────────────────────────────────────────────────
+    function statusSortValue(s) {
+      if (!s) return -1;
+      const m = s.match(/^(\d+)\/(\d+)$/);
+      if (m) { const d = parseInt(m[2]); return d === 0 ? 0 : parseInt(m[1]) / d; }
+      return -1;
+    }
+
+    function winUrl(leadUrl) {
+      return leadUrl.replace(/partywiseleadresult(-\w+\.htm)/, 'partywisewinresult$1');
+    }
+
+    function proxyList(url) {
+      return [url,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`];
+    }
+    async function fetchHtml(url, timeoutMs) {
+      timeoutMs = timeoutMs || 8000;
+      for (const t of proxyList(url)) {
+        try {
+          const ctrl = new AbortController();
+          const tid  = setTimeout(() => ctrl.abort(), timeoutMs);
+          const res  = await fetch(t, { cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(tid);
+          if (res.ok) { const txt = await res.text(); if (txt && txt.includes('<table')) return txt; }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    // Hard 1-second deadline for win URL — gives up immediately if server is slow
+    async function fetchWinHtml(url) {
+      return new Promise(function(resolve) {
+        var deadline = setTimeout(function() { resolve(null); }, 1000);
+        fetchHtml(url, 900).then(function(r) { clearTimeout(deadline); resolve(r); });
+      });
+    }
+
+    // Parse a generic ECI results table; resultType = 'leading' | 'won'
+    function parseEciRows(html, url, label, resultType) {
+      try {
+        const parser = new DOMParser(), doc = parser.parseFromString(html, 'text/html');
+        const h2 = doc.querySelector('h2'), h1 = doc.querySelector('h1');
+        const sourceLabel = label || (h2 ? h2.textContent.trim().replace(/\s+/g,' ') : (h1 ? h1.textContent.trim().replace(/\s+/g,' ') : shortenUrl(url)));
+        const table = doc.querySelector('table');
+        if (!table) return { rows:[], label: sourceLabel };
+        const baseUrl = url.substring(0, url.lastIndexOf('/') + 1);
+        const trs = (table.querySelector('tbody') || table).querySelectorAll('tr');
+        const rows = [];
+        trs.forEach(tr => {
+          const tds = tr.querySelectorAll('td');
+          if (tds.length < 5) return;
+          const sno = tds[0].textContent.trim();
+          if (!sno || isNaN(parseInt(sno))) return;
+          const constLink = tds[1].querySelector('a');
+          const constituency = tds[1].textContent.trim();
+          const href = constLink ? constLink.getAttribute('href') : null;
+          const constituencyHref = href ? (href.startsWith('http') ? href : baseUrl + href) : null;
+          const candidate  = tds[2].textContent.trim();
+          const totalVotes = parseInt(tds[3].textContent.replace(/,/g,'').trim()) || 0;
+          const margin     = parseInt(tds[4].textContent.replace(/,/g,'').trim()) || 0;
+          const status     = tds[5] ? tds[5].textContent.trim() : (resultType === 'won' ? 'Won' : '');
+          rows.push({ sno: parseInt(sno), constituency, constituencyHref, candidate, totalVotes, margin, status, resultType, source: sourceLabel, sourceUrl: url });
+        });
+        return { rows, label: sourceLabel };
+      } catch(e) { return { rows:[], label: label || shortenUrl(url) }; }
+    }
+
+    // ─── WIN/LEAD BANNER (single view) ───────────────────────────
+    function updateWlBanner(leadRows, wonRows) {
+      const banner = document.getElementById('wlBanner');
+      const wlWon  = document.getElementById('wlWonCount');
+      const wlLead = document.getElementById('wlLeadCount');
+      const wlFetch = document.getElementById('wlFetching');
+      if (!banner) return;
+      banner.style.display = '';
+      wlLead.textContent = leadRows ? leadRows.length : 0;
+      if (wonRows === null) {
+        // still fetching
+        wlWon.textContent = '…';
+        wlFetch.style.display = '';
+      } else {
+        wlWon.textContent = wonRows.length;
+        wlFetch.style.display = 'none';
+      }
+    }
+
+    async function fetchAndMergeWinResults(leadUrl, existingLeadRows) {
+      const wUrl = winUrl(leadUrl);
+      if (wUrl === leadUrl) return; // URL didn't change (not a lead URL)
+      const html = await fetchWinHtml(wUrl);  // 1-second hard timeout
+      const fetchingEl = document.getElementById('wlFetching');
+      if (fetchingEl) fetchingEl.style.display = 'none';
+      if (!html) { updateWlBanner(existingLeadRows, []); return; }
+
+      const { rows: wonRows } = parseEciRows(html, wUrl, null, 'won');
+      updateWlBanner(existingLeadRows, wonRows);
+
+      if (wonRows.length === 0) return;
+
+      // Build a set of won constituency names for deduplication
+      const wonConstSet = new Set(wonRows.map(r => r.constituency.trim().toLowerCase()));
+
+      // Filter lead rows to only those NOT yet won
+      const stillLeading = existingLeadRows.filter(r => !wonConstSet.has(r.constituency.trim().toLowerCase()));
+
+      // Merge: won first, then still leading
+      allRows = [...wonRows, ...stillLeading];
+      maxMargin = allRows.length > 0 ? Math.max(...allRows.map(r => r.margin)) : 0;
+
+      // Update stats
+      totalSeatsEl.textContent = allRows.length;
+      wonCountEl.textContent = wonRows.length;
+      wonStat.style.display = '';
+
+      applyFilterAndSort();
+    }
+
+    // ─── AUTO-REFRESH ─────────────────────────────────────────────
+    let refreshInterval = 10;
+    let countdownVal = refreshInterval, countdownInterval = null;
+    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
+    const autoRefreshWrap   = document.getElementById('autoRefreshWrap');
+    const countdownRing     = document.getElementById('countdownRing');
+    const countdownArc      = document.getElementById('countdownArc');
+    const countdownText     = document.getElementById('countdownText');
+    const CIRCUMFERENCE     = 2 * Math.PI * 8;
+
+    function startCountdown() {
+      countdownVal = refreshInterval;
+      countdownRing.style.display = '';
+      updateCountdownUI();
+      countdownInterval = setInterval(() => {
+        countdownVal--;
+        updateCountdownUI();
+        if (countdownVal <= 0) triggerAutoRefresh();
+      }, 1000);
+    }
+    function stopCountdown() {
+      clearInterval(countdownInterval); countdownInterval = null;
+      countdownRing.style.display = 'none';
+    }
+    function updateCountdownUI() {
+      countdownText.textContent = countdownVal;
+      countdownArc.style.strokeDashoffset = CIRCUMFERENCE * (1 - countdownVal / refreshInterval);
+    }
+    function triggerAutoRefresh() {
+      stopCountdown();
+      if (tabCombined.classList.contains('active')) {
+        combinedIsFetched = false;
+        fetchAllCombined().then(() => { if (autoRefreshToggle.checked) startCountdown(); });
+      } else {
+        const url = currentUrl || urlInput.value.trim();
+        if (url) doFetch(url);
+        setTimeout(() => { if (autoRefreshToggle.checked) startCountdown(); }, 4000);
+      }
+    }
+    autoRefreshToggle.addEventListener('change', () => {
+      if (autoRefreshToggle.checked) { autoRefreshWrap.classList.add('active'); startCountdown(); }
+      else { autoRefreshWrap.classList.remove('active'); stopCountdown(); }
+    });
+
+    // Customizable refresh interval
+    document.getElementById('refreshIntervalInput').addEventListener('change', function() {
+      const v = parseInt(this.value);
+      if (!isNaN(v) && v >= 5) {
+        refreshInterval = v;
+        this.value = v;
+        if (autoRefreshToggle.checked) { stopCountdown(); startCountdown(); }
+      } else {
+        this.value = refreshInterval;
+      }
+    });
+
+    // ─── COMBINED VIEW STATE ──────────────────────────────────────
+    let combinedAllRows = [], combinedFilteredRows = [];
+    let combinedSortCol = 'source', combinedSortDir = 'asc';
+    let combinedMaxMargin = 0, combinedIsFetched = false;
+
+    // ─── VIEW SWITCHING ───────────────────────────────────────────
+    const tabSingle   = document.getElementById('tabSingle');
+    const tabCombined = document.getElementById('tabCombined');
+    const singleControls    = document.querySelector('.controls-panel');
+    const singleResultsCard = document.querySelector('.controls-panel').nextElementSibling.nextElementSibling;
+    const combinedPanel     = document.getElementById('combinedPanel');
+    const combinedTabCount  = document.getElementById('combinedTabCount');
+    const wlBannerEl        = document.getElementById('wlBanner');
+
+    function updateCombinedTabCount() { combinedTabCount.textContent = savedUrls.length; }
+    updateCombinedTabCount();
+
+    function switchToSingle(url) {
+      tabSingle.classList.add('active');      tabSingle.setAttribute('aria-pressed','true');
+      tabCombined.classList.remove('active'); tabCombined.setAttribute('aria-pressed','false');
+      singleControls.style.display    = '';
+      wlBannerEl.style.display        = 'none';
+      singleResultsCard.style.display = '';
+      combinedPanel.style.display     = 'none';
+      if (url) { urlInput.value = url; doFetch(url); }
+    }
+
+    tabSingle.addEventListener('click', () => {
+      tabSingle.classList.add('active');      tabSingle.setAttribute('aria-pressed','true');
+      tabCombined.classList.remove('active'); tabCombined.setAttribute('aria-pressed','false');
+      singleControls.style.display    = '';
+      wlBannerEl.style.display        = allRows.length > 0 ? '' : 'none';
+      singleResultsCard.style.display = '';
+      combinedPanel.style.display     = 'none';
+    });
+    tabCombined.addEventListener('click', () => {
+      tabCombined.classList.add('active');   tabCombined.setAttribute('aria-pressed','true');
+      tabSingle.classList.remove('active');  tabSingle.setAttribute('aria-pressed','false');
+      singleControls.style.display    = 'none';
+      wlBannerEl.style.display        = 'none';
+      singleResultsCard.style.display = 'none';
+      combinedPanel.style.display     = '';
+      if (!combinedIsFetched) fetchAllCombined();
+    });
+
+    // ─── PARTY TALLY ──────────────────────────────────────────────
+    function renderPartyTally(rows) {
+      const tallyArea = document.getElementById('partyTallyArea');
+      if (!tallyArea) return;
+      const map = {};
+      rows.forEach(r => {
+        if (!map[r.source]) map[r.source] = { won:0, leading:0, total:0, url: r.sourceUrl };
+        map[r.source].total++;
+        if (r.resultType === 'won') map[r.source].won++;
+        else map[r.source].leading++;
+      });
+      const parties  = Object.entries(map).sort((a,b) => (b[1].won + b[1].leading) - (a[1].won + a[1].leading));
+      const maxTotal = Math.max(...parties.map(([,v]) => v.total), 1);
+      tallyArea.innerHTML = `
+        <div class="party-tally-label">Party-wise Tally — click to open in Single View</div>
+        ${parties.map(([party, c]) => {
+          const wonPct  = Math.round(c.won / maxTotal * 100);
+          const leadPct = Math.round(c.leading / maxTotal * 100);
+          return `
+          <div class="tally-card" role="button" tabindex="0" data-url="${c.url}"
+               title="Open ${party} in Single View"
+               onclick="switchToSingle(this.dataset.url)"
+               onkeydown="if(event.key==='Enter'||event.key===' ')switchToSingle(this.dataset.url)">
+            <div class="tally-card-inner">
+              <div class="tally-party">${party}</div>
+              <div class="tally-bar-wrap" style="position:relative;">
+                <div class="tally-bar won-bar" style="width:${wonPct}%; position:absolute; top:0; left:0;"></div>
+                <div class="tally-bar leading-bar" style="width:${wonPct + leadPct}%;"></div>
+              </div>
+            </div>
+            <div class="tally-counts">
+              <span class="tally-won">${c.won} Won</span>
+              ${c.leading > 0 ? `<span class="tally-leading">+${c.leading} Leading</span>` : ''}
+              <span class="tally-total">${c.total} total</span>
+            </div>
+            <div class="tally-goto">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </div>`;
+        }).join('')}`;
+    }
+
+    // ─── COMBINED FETCH (lead + win for each party) ───────────────
+    async function fetchAllCombined() {
+      if (savedUrls.length === 0) {
+        document.getElementById('combinedTableWrap').innerHTML = `
+          <div class="state-container">
+            <div class="state-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h3M7 12h3M14 8h3M14 12h3"/></svg></div>
+            <div class="state-title">No saved URLs</div>
+            <div class="state-desc">Save at least one URL in Single View to use Combined View.</div>
+          </div>`;
+        document.getElementById('combinedHeaderArea').style.display = 'none';
+        return;
+      }
+
+      combinedIsFetched = false; combinedAllRows = [];
+      document.getElementById('combinedHeaderArea').style.display = 'none';
+
+      // We fetch both lead + win for each saved URL → 2× entries in status list
+      const tasks = [];
+      savedUrls.forEach((s, i) => {
+        tasks.push({ url: s.url,      label: s.label, type: 'leading', idx: i*2   });
+        tasks.push({ url: winUrl(s.url), label: s.label, type: 'won',  idx: i*2+1 });
+      });
+
+      document.getElementById('combinedTableWrap').innerHTML = `
+        <div style="padding: var(--space-6);">
+          <div class="combined-progress">
+            <div class="combined-progress-label">Fetching <strong>${savedUrls.length}</strong> source${savedUrls.length>1?'s':''} (lead + win)…</div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="cProgressFill" style="width:0%"></div></div>
+            <div class="combined-url-statuses">
+              ${savedUrls.map((s, i) => `
+                <div class="combined-url-status">
+                  <div class="url-status-dot loading" id="cDot_${i*2}"></div>
+                  <span>${s.label || shortenUrl(s.url)} — Leading</span>
+                </div>
+                <div class="combined-url-status">
+                  <div class="url-status-dot loading" id="cDot_${i*2+1}"></div>
+                  <span>${s.label || shortenUrl(s.url)} — Won</span>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+
+      let done = 0;
+      const allResults = [];
+
+      for (const task of tasks) {
+        const dot = document.getElementById(`cDot_${task.idx}`);
+        if (dot) dot.className = 'url-status-dot loading';
+        // Use 1-second timeout for win URLs, normal timeout for lead URLs
+        const html = task.type === 'won' ? await fetchWinHtml(task.url) : await fetchHtml(task.url);
+        done++;
+        const fill = document.getElementById('cProgressFill');
+        if (fill) fill.style.width = Math.round((done / tasks.length) * 100) + '%';
+        if (html) {
+          const { rows } = parseEciRows(html, task.url, task.label, task.type);
+          allResults.push({ type: task.type, rows });
+          if (dot) dot.className = 'url-status-dot ' + (rows.length > 0 ? 'done' : 'error');
+        } else {
+          allResults.push({ type: task.type, rows: [] });
+          if (dot) dot.className = 'url-status-dot error';
+        }
+      }
+
+      // Merge: for each source, won rows override lead rows for same constituency
+      const sourceMap = {};
+      allResults.forEach(({ type, rows }) => {
+        rows.forEach(r => {
+          const key = r.source + '||' + r.constituency.trim().toLowerCase();
+          if (type === 'won') {
+            sourceMap[key] = r; // won always wins
+          } else {
+            if (!sourceMap[key]) sourceMap[key] = r;
+          }
+        });
+      });
+
+      combinedAllRows   = Object.values(sourceMap);
+      combinedMaxMargin = combinedAllRows.length > 0 ? Math.max(...combinedAllRows.map(r => r.margin)) : 0;
+
+      const wonTotal  = combinedAllRows.filter(r => r.resultType === 'won').length;
+      const sourceCount = new Set(combinedAllRows.map(r => r.source)).size;
+
+      document.getElementById('combinedSubtitle').textContent    = `${sourceCount} source${sourceCount>1?'s':''} · lead + win merged`;
+      document.getElementById('combinedTotalSeats').textContent  = combinedAllRows.length;
+      document.getElementById('combinedWonCount').textContent    = wonTotal;
+      document.getElementById('combinedSourceCount').textContent = sourceCount;
+
+      if (combinedAllRows.length === 0) {
+        document.getElementById('combinedTableWrap').innerHTML = `
+          <div class="state-container">
+            <div class="state-icon" style="color:var(--color-error)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+            <div class="state-title">No data loaded</div>
+            <div class="state-desc">Could not retrieve data from any saved URL.</div>
+          </div>`;
+        return;
+      }
+
+      combinedIsFetched = true; combinedSortCol = 'source'; combinedSortDir = 'asc';
+      document.getElementById('combinedSearchInput').value = '';
+      renderPartyTally(combinedAllRows);
+      applyCombinedFilterAndSort();
+      showCombinedTable();
+    }
+
+    // ─── COMBINED FILTER + SORT ───────────────────────────────────
+    function applyCombinedFilterAndSort() {
+      const q = document.getElementById('combinedSearchInput').value.toLowerCase().trim();
+      combinedFilteredRows = q
+        ? combinedAllRows.filter(r =>
+            r.constituency.toLowerCase().includes(q) || r.candidate.toLowerCase().includes(q) ||
+            r.status.toLowerCase().includes(q)       || r.source.toLowerCase().includes(q)    ||
+            r.resultType.toLowerCase().includes(q))
+        : [...combinedAllRows];
+
+      if (combinedSortCol) {
+        combinedFilteredRows.sort((a, b) => {
+          let va = a[combinedSortCol], vb = b[combinedSortCol];
+          if (combinedSortCol === 'status') {
+            const ra = statusSortValue(va), rb = statusSortValue(vb);
+            return combinedSortDir === 'asc' ? ra - rb : rb - ra;
+          }
+          if (combinedSortCol === 'resultType') {
+            // won < leading so won comes first on asc
+            const order = { won: 0, leading: 1 };
+            return combinedSortDir === 'asc' ? (order[va]||1) - (order[vb]||1) : (order[vb]||1) - (order[va]||1);
+          }
+          if (typeof va === 'string') {
+            va = va.toLowerCase(); vb = vb.toLowerCase();
+            return combinedSortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+          }
+          return combinedSortDir === 'asc' ? va - vb : vb - va;
+        });
+      }
+      document.getElementById('combinedRowCount').textContent = `${combinedFilteredRows.length} of ${combinedAllRows.length} rows`;
+      renderCombinedTableBody();
+      updateCombinedSortHeaders();
+    }
+
+    function renderCombinedTableBody() {
+      const tbody = document.getElementById('combinedTableBody');
+      if (!tbody) return;
+      if (combinedFilteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="no-results">No matching results for "<strong>${document.getElementById('combinedSearchInput').value}</strong>"</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = combinedFilteredRows.map(row => {
+        const marginPct = combinedMaxMargin > 0 ? Math.round((row.margin / combinedMaxMargin) * 100) : 0;
+        const isWon = row.resultType === 'won';
+        const typeBadge   = isWon ? `<span class="type-badge won">✓ Won</span>` : `<span class="type-badge leading">⬆ Leading</span>`;
+        const statusBadge = isWon ? `<span class="status-badge status-won">✓ Won</span>` : `<span class="status-badge status-leading">${row.status}</span>`;
+        const constCell   = row.constituencyHref
+          ? `<a class="constituency-link" href="${row.constituencyHref}" target="_blank" rel="noopener noreferrer">${row.constituency}</a>`
+          : row.constituency;
+        return `<tr>
+          <td><span class="source-badge" style="cursor:pointer" title="${row.sourceUrl}" onclick="switchToSingle('${row.sourceUrl}')">${row.source}</span></td>
+          <td>${typeBadge}</td>
+          <td class="sno-cell">${row.sno}</td>
+          <td>${constCell}</td>
+          <td class="candidate-name">${row.candidate}</td>
+          <td class="num-large">${row.totalVotes.toLocaleString('en-IN')}</td>
+          <td><div class="margin-wrap"><div class="margin-bar-bg"><div class="margin-bar-fill" style="width:${marginPct}%"></div></div><span class="margin-val">${row.margin.toLocaleString('en-IN')}</span></div></td>
+          <td>${statusBadge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function showCombinedTable() {
+      document.getElementById('combinedTableWrap').innerHTML = `
+        <table class="results-table" id="combinedResultsTable">
+          <thead><tr>
+            <th data-col="source"><div class="th-inner">Party ${cSortIcon()}</div></th>
+            <th data-col="resultType"><div class="th-inner">Result ${cSortIcon()}</div></th>
+            <th data-col="sno"><div class="th-inner">S.No ${cSortIcon()}</div></th>
+            <th data-col="constituency"><div class="th-inner">Constituency ${cSortIcon()}</div></th>
+            <th data-col="candidate"><div class="th-inner">Candidate ${cSortIcon()}</div></th>
+            <th data-col="totalVotes" style="text-align:right"><div class="th-inner" style="justify-content:flex-end">Total Votes ${cSortIcon()}</div></th>
+            <th data-col="margin"><div class="th-inner">Margin ${cSortIcon()}</div></th>
+            <th data-col="status"><div class="th-inner">Status ${cSortIcon()}</div></th>
+          </tr></thead>
+          <tbody id="combinedTableBody"></tbody>
+        </table>`;
+      document.querySelectorAll('#combinedResultsTable thead th').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.col;
+          if (combinedSortCol === col) combinedSortDir = combinedSortDir === 'asc' ? 'desc' : 'asc';
+          else { combinedSortCol = col; combinedSortDir = (col==='totalVotes'||col==='margin') ? 'desc' : 'asc'; }
+          applyCombinedFilterAndSort();
+        });
+      });
+      document.getElementById('combinedHeaderArea').style.display = '';
+      renderCombinedTableBody();
+      updateCombinedSortHeaders();
+    }
+
+    function updateCombinedSortHeaders() {
+      const colMap   = { source:0, resultType:1, sno:2, constituency:3, candidate:4, totalVotes:5, margin:6, status:7 };
+      const colNames = { source:'Party', resultType:'Result', sno:'S.No', constituency:'Constituency', candidate:'Candidate', totalVotes:'Total Votes', margin:'Margin', status:'Status' };
+      document.querySelectorAll('#combinedResultsTable thead th').forEach((th, i) => {
+        th.classList.remove('sorted-asc','sorted-desc');
+        const col = Object.keys(colMap).find(k => colMap[k] === i);
+        if (col === combinedSortCol) th.classList.add(combinedSortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+      });
+      if (combinedSortCol) document.getElementById('combinedSortInfo').textContent = `Sorted by ${colNames[combinedSortCol]} ${combinedSortDir==='asc'?'↑':'↓'}`;
+    }
+
+    function cSortIcon() {
+      return `<svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>`;
+    }
+
+    document.getElementById('combinedSearchInput').addEventListener('input', () => {
+      if (combinedIsFetched) applyCombinedFilterAndSort();
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      if (tabCombined.classList.contains('active')) { combinedIsFetched = false; fetchAllCombined(); }
+    });
+
+    const _origRenderChips = renderChips;
+    renderChips = function() {
+      _origRenderChips();
+      updateCombinedTabCount();
+      if (tabCombined.classList.contains('active')) { combinedIsFetched = false; fetchAllCombined(); }
+    };
+
+  </script>
+</body>
+</html>
